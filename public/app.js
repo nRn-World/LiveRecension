@@ -211,9 +211,13 @@ function preloadNext() {
 
 function beginSlide() {
   clearTimeout(state.timer);
+  stopAutoScroll();
+  window.scrollTo(0, 0);
 
   const review = currentReview();
-  const duration = durationFor(review);
+  const plan = scrollPlan();
+  const scrollTotal = plan ? plan.each * 2 + plan.holdBottom + plan.holdTop : 0;
+  const duration = Math.max(durationFor(review), scrollTotal + 900);
 
   const fill = $('#progressFill');
   fill.style.transition = 'none';
@@ -225,6 +229,82 @@ function beginSlide() {
   state.startedAt = performance.now();
   state.remaining = duration;
   state.timer = setTimeout(() => showSlide(state.index + 1), duration);
+
+  startAutoScroll(plan);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Automatisk rullning när innehållet är högre än skärmen                      */
+/* -------------------------------------------------------------------------- */
+
+const SCROLL_SPEED = 70; // px per sekund
+const SCROLL_MIN_MS = 1800;
+const SCROLL_MAX_MS = 9000;
+let scrollRaf = 0;
+let scrollTimer = 0;
+
+function overflowDistance() {
+  if (getComputedStyle(document.body).overflowY === 'hidden') return 0;
+  const height = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
+  return Math.max(0, height - window.innerHeight);
+}
+
+function scrollPlan() {
+  const distance = overflowDistance();
+  if (distance < 40) return null;
+  const each = Math.min(
+    SCROLL_MAX_MS,
+    Math.max(SCROLL_MIN_MS, Math.round((distance / SCROLL_SPEED) * 1000)),
+  );
+  return { distance, each, holdBottom: 1500, holdTop: 700 };
+}
+
+function stopAutoScroll() {
+  if (scrollRaf) cancelAnimationFrame(scrollRaf);
+  scrollRaf = 0;
+  clearTimeout(scrollTimer);
+  scrollTimer = 0;
+}
+
+function animateScroll(target, onDone) {
+  const start = window.scrollY;
+  const span = target - start;
+  const duration = Math.max(
+    SCROLL_MIN_MS / 3,
+    Math.min(SCROLL_MAX_MS, (Math.abs(span) / SCROLL_SPEED) * 1000),
+  );
+
+  if (Math.abs(span) < 4) {
+    onDone?.();
+    return;
+  }
+
+  const startedAt = performance.now();
+  const step = (now) => {
+    const progress = Math.min(1, (now - startedAt) / duration);
+    window.scrollTo(0, start + span * progress);
+    if (progress < 1) {
+      scrollRaf = requestAnimationFrame(step);
+    } else {
+      scrollRaf = 0;
+      onDone?.();
+    }
+  };
+  scrollRaf = requestAnimationFrame(step);
+}
+
+/* Sakta ner till botten (QR-kort + bottenrad), pausa, och tillbaka upp. */
+function startAutoScroll(plan, delay = 900) {
+  stopAutoScroll();
+  if (!plan) return;
+
+  scrollTimer = setTimeout(() => {
+    animateScroll(plan.distance, () => {
+      scrollTimer = setTimeout(() => {
+        animateScroll(0);
+      }, plan.holdBottom);
+    });
+  }, delay);
 }
 
 function durationFor(review) {
@@ -238,6 +318,7 @@ function pause() {
   if (state.paused) return;
   state.paused = true;
   clearTimeout(state.timer);
+  stopAutoScroll();
   state.remaining = Math.max(900, state.remaining - (performance.now() - state.startedAt));
 
   const fill = $('#progressFill');
@@ -260,6 +341,8 @@ function resume() {
 
   state.startedAt = performance.now();
   state.timer = setTimeout(() => showSlide(state.index + 1), state.remaining);
+
+  startAutoScroll(scrollPlan(), 400);
 }
 
 function renderRail() {
