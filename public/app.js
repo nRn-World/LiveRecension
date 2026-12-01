@@ -334,8 +334,19 @@ function connectLive(useSse = true) {
         if (!response.ok) return;
         const feed = await response.json();
         const incoming = Array.isArray(feed.reviews) ? feed.reviews : [];
-        const newest = incoming.find((item) => !state.reviews.some((cur) => cur.id === item.id));
-        if (newest) handleIncomingReview(newest, feed.stats);
+        const newQr = incoming.find(
+          (item) => item.source === 'qr' && !state.reviews.some((cur) => cur.id === item.id),
+        );
+        if (newQr) {
+          handleIncomingReview(newQr, feed.stats);
+        } else if (
+          incoming.length !== state.reviews.length ||
+          incoming.some((item, i) => state.reviews[i]?.id !== item.id)
+        ) {
+          state.reviews = incoming;
+          updateStats(feed.stats);
+          buildDots();
+        }
       } catch (error) {
         console.warn('[LiveRecension:poll]', error);
       }
