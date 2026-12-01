@@ -153,12 +153,6 @@ function reviewMarkup(review) {
 }
 
 function renderShot(review) {
-  const isQr = review.source === 'qr';
-  const source = $('#shotSource');
-  if (source) {
-    source.innerHTML = `${isQr ? QR_ICON : GOOGLE_ICON}<span>${isQr ? 'På plats' : 'Google Maps'}</span>`;
-  }
-
   const rating = $('#shotRating');
   if (rating) rating.textContent = formatRating(review.rating);
 
