@@ -1,0 +1,12 @@
+node_modules/
+.env
+.env.local
+.vercel/
+.cloud-attachments/
+.freebuff/
+data/reviews.json
+data/*.tmp
+.DS_Store
+server.log
+public/uploads/*
+preview-*.png

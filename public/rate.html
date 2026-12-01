@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#07080a" />
+  <title>Betygsätt Bistro Sjöbris Tapas</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/rate.css?v=6" />
+</head>
+<body>
+  <main class="shell">
+    <header class="rate-header">
+      <div class="monogram">BS</div>
+      <div class="header-copy">
+        <span class="place-name" id="placeName">Bistro Sjöbris Tapas</span>
+        <span class="place-meta">Hammarby Kaj 18 · Stockholm</span>
+      </div>
+    </header>
+
+    <section class="form-view" id="formView">
+      <p class="kicker">Din kväll på Sjöbris</p>
+      <h1>Hur var upplevelsen?</h1>
+      <p class="lede">Lämna ditt betyg – du väljer själv om det ska synas på skärmen i restaurangen.</p>
+
+      <form id="reviewForm" novalidate>
+        <div class="rating" id="rating" role="radiogroup" aria-label="Välj betyg"></div>
+        <p class="rating-label" id="ratingLabel" aria-live="polite">Välj betyg</p>
+
+        <label class="field">
+          <span>Ditt namn</span>
+          <input
+            id="nameInput"
+            name="name"
+            maxlength="40"
+            autocomplete="given-name"
+            placeholder="Förnamn räcker"
+          />
+        </label>
+
+        <label class="field">
+          <span>Din recension</span>
+          <textarea
+            id="textInput"
+            name="text"
+            rows="4"
+            maxlength="600"
+            placeholder="Vad åt du? Hur var servicen?"
+            required
+          ></textarea>
+          <small><span id="charCount">0</span> / 600</small>
+        </label>
+
+        <div class="field photo-field">
+          <span>Bild <em>valfritt</em></span>
+          <input id="photoInput" type="file" accept="image/jpeg,image/png,image/webp" hidden />
+          <button type="button" class="photo-add" id="photoAdd">
+            <span class="photo-add-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M4 7.5h3l1.8-2h6.4l1.8 2h3v11H4z" />
+                <circle cx="12" cy="13" r="3.2" />
+              </svg>
+            </span>
+            <span class="photo-add-copy">
+              <strong>Lägg till en bild</strong>
+              <small>Valfritt · på dig eller maten</small>
+            </span>
+          </button>
+          <div class="photo-preview" id="photoPreview" hidden>
+            <img id="photoPreviewImage" alt="Förhandsvisning av vald bild" />
+            <button type="button" class="photo-remove" id="photoRemove" aria-label="Ta bort bild">×</button>
+            <span class="photo-caption">Bilden visas med din recension</span>
+          </div>
+        </div>
+
+        <label class="privacy">
+          <input type="checkbox" id="privateInput" />
+          <span class="privacy-box" aria-hidden="true"></span>
+          <span class="privacy-copy">
+            <strong>Visa inte min recension på skärmen</strong>
+            <small>Då syns varken namn, betyg eller bild på skärmen. Recensionen sparas hos restaurangen.</small>
+          </span>
+        </label>
+
+        <p class="error" id="error" role="alert"></p>
+
+        <button class="submit" type="submit" id="submitBtn">
+          <span>Skicka recension</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m0 0l-6-6m6 6l-6 6" /></svg>
+        </button>
+
+        <p class="fineprint">Genom att skicka godkänner du att recensionen visas på skärmen – om du inte väljer att dölja den.</p>
+      </form>
+    </section>
+
+    <section class="success" id="successView" hidden>
+      <div class="success-ring" aria-hidden="true">
+        <svg viewBox="0 0 32 32"><path d="M8 16.5l5.5 5.5L24 11" /></svg>
+      </div>
+      <p class="kicker">Tack!</p>
+      <h1 id="successTitle">Din recension är publicerad</h1>
+      <div class="stars" id="successStars"></div>
+      <p class="success-note" id="successNote">Den syns nu på skärmen i restaurangen. Välkommen åter!</p>
+      <div class="google-share">
+        <a
+          class="google-review"
+          id="googleReviewLink"
+          href="https://search.google.com/local/writereview?placeid=ChIJIaYWSwB5X0YRr1PB_nEzkK8"
+          target="_blank"
+          rel="noopener"
+        >
+          <svg class="google-g" viewBox="0 0 48 48" aria-hidden="true">
+            <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.6 2.4 30.2 0 24 0 14.6 0 6.4 5.4 2.5 13.2l7.9 6.1C12.2 13.2 17.6 9.5 24 9.5z"/>
+            <path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-2.8-.4-4.1H24v8.4h12.8c-.3 2.1-1.6 5.2-4.6 7.3l7.7 6c4.5-4.2 6.6-10.3 6.6-17.6z"/>
+            <path fill="#FBBC05" d="M10.4 28.7a14.5 14.5 0 0 1 0-9.3l-7.9-6.1a24 24 0 0 0 0 21.5l7.9-6.1z"/>
+            <path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.1 1.4-4.9 2.4-8.2 2.4-6.4 0-11.8-3.7-13.6-9l-7.9 6.1C6.4 42.6 14.6 48 24 48z"/>
+          </svg>
+          <span>Dela på Google Maps</span>
+        </a>
+        <small>Google kräver att du publicerar själv – texten kopieras så du kan klistra in den.</small>
+      </div>
+      <button class="ghost" id="againBtn" type="button">Skriv en till</button>
+    </section>
+
+    <footer class="rate-footer">
+      <span>Bistro Sjöbris Tapas</span>
+      <span class="dot">·</span>
+      <span>Live Recensioner</span>
+    </footer>
+  </main>
+
+  <script type="module" src="/rate.js?v=5"></script>
+</body>
+</html>

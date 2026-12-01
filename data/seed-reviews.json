@@ -1,0 +1,131 @@
+[
+  {
+    "id": "seed-zelia-kasper",
+    "seed": true,
+    "source": "google",
+    "author": "Zelia Kasper",
+    "authorMeta": "1 recension · 400–500 kr per person",
+    "rating": 5,
+    "text": "Food was lovely and service excellent.",
+    "photos": ["/images/lunch-buffet.jpg"],
+    "hoursAgo": 20
+  },
+  {
+    "id": "seed-elin-bergstrom",
+    "seed": true,
+    "sample": true,
+    "source": "google",
+    "author": "Elin Bergström",
+    "authorMeta": "Local Guide · 214 recensioner",
+    "rating": 5,
+    "text": "Vi delade nästan hela menyn och allt höll hög klass. Gambas, patatas bravas och de friterade kronärtskockorna var kvällens höjdpunkter, och personalen guidade oss genom vinlistan på ett sätt som kändes både kunnigt och varmt.",
+    "photos": ["/images/waterfront.jpg"],
+    "hoursAgo": 40
+  },
+  {
+    "id": "seed-sara-ahmadi",
+    "seed": true,
+    "sample": true,
+    "source": "google",
+    "author": "Sara Ahmadi",
+    "authorMeta": "12 recensioner",
+    "rating": 4,
+    "text": "Riktigt bra mat och trevlig personal. Vi fick vänta en stund på bordet trots bokning, men lammkotletterna vägde upp det. Kommer tillbaka en vardagkväll när det är lugnare.",
+    "photos": [],
+    "hoursAgo": 150
+  },
+  {
+    "id": "seed-johan-ek",
+    "seed": true,
+    "sample": true,
+    "source": "google",
+    "author": "Johan Ek",
+    "authorMeta": "Local Guide · 96 recensioner",
+    "rating": 5,
+    "text": "Firade vår årsdag här och personalen hade koll på det utan att vi sagt något. Ett litet kort och en efterrätt kom ut efter maten. Sånt gör att man kommer tillbaka.",
+    "photos": ["/images/celebration.jpg"],
+    "hoursAgo": 190
+  },
+  {
+    "id": "seed-maja-lund",
+    "seed": true,
+    "sample": true,
+    "source": "google",
+    "author": "Maja Lund",
+    "authorMeta": "58 recensioner",
+    "rating": 5,
+    "text": "Patatas bravas med den rökiga paprikasåsen — jag tänker fortfarande på den. Vi började med drinkar i baren och blev kvar hela kvällen.",
+    "photos": ["/images/interior-night.jpg"],
+    "hoursAgo": 320
+  },
+  {
+    "id": "seed-tobias-strand",
+    "seed": true,
+    "sample": true,
+    "source": "google",
+    "author": "Tobias Strand",
+    "authorMeta": "Local Guide · 302 recensioner",
+    "rating": 4,
+    "text": "Bokade bord samma dag och fick plats på uteserveringen. Grillspetten var fantastiska och personalen hade bra koll. Minus för att det var lite stressigt inne.",
+    "photos": ["/images/waterfront.jpg"],
+    "hoursAgo": 420
+  },
+  {
+    "id": "seed-henryk-nowak",
+    "seed": true,
+    "sample": true,
+    "source": "google",
+    "author": "Henryk Nowak",
+    "authorMeta": "7 recensioner",
+    "rating": 3,
+    "text": "God mat men portionerna är små för priset, särskilt med tanke på att det är tapas. Bra vinlista. Perfekt för ett glas och några små rätter, mindre bra om man är hungrig.",
+    "photos": [],
+    "hoursAgo": 500
+  },
+  {
+    "id": "seed-niklas-strid",
+    "seed": true,
+    "source": "google",
+    "author": "Niklas Strid",
+    "authorPhoto": "/images/avatars/niklas.jpg",
+    "authorMeta": "Local Guide · 176 recensioner · 285 foton",
+    "rating": 5,
+    "text": "Mycket trevligt Bistro med underbart läge. Finfin vinlista, goda drinkar och framförallt fantastisk service! God dialog hela kvällen!",
+    "photos": ["/images/interior-night.jpg"],
+    "hoursAgo": 1440
+  },
+  {
+    "id": "seed-joseph-seddon",
+    "seed": true,
+    "source": "google",
+    "author": "Joseph Seddon",
+    "authorMeta": "Local Guide · 106 recensioner · 13 foton",
+    "rating": 5,
+    "text": "Very lovely.",
+    "photos": [],
+    "hoursAgo": 2200
+  },
+  {
+    "id": "seed-birgitta",
+    "seed": true,
+    "source": "google",
+    "author": "Birgitta",
+    "authorPhoto": "/images/avatars/birgitta.jpg",
+    "authorMeta": "Local Guide · 121 recensioner · 29 foton",
+    "rating": 4,
+    "text": "God mat i nyöppnad restaurang. Fin miljö nära vattnet.",
+    "photos": ["/images/waterfront.jpg"],
+    "hoursAgo": 2880
+  },
+  {
+    "id": "seed-beatrice-lugano",
+    "seed": true,
+    "source": "google",
+    "author": "Beatrice Lugano",
+    "authorMeta": "Local Guide · 99 recensioner · 16 foton",
+    "rating": 5,
+    "text": "We had a really good time in this lovely bistro for a family dinner. The waiter was really kind and helpful, giving good suggestions. We loved the fish dishes (grilled tuna and mussels) and the starters were also of all respect. We will definitely come back :) Warmly endorsed",
+    "photos": [],
+    "hoursAgo": 3600
+  }
+]

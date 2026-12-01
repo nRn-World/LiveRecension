@@ -1,0 +1,17 @@
+{
+  "name": "live-recensioner",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Tablet-display med live-recensioner och QR-flöde för Bistro Sjöbris Tapas.",
+  "type": "module",
+  "engines": {
+    "node": ">=20.12"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4"
+  }
+}

@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#07080a" />
+  <title>Bistro Sjöbris Tapas · Live recensioner</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/styles.css?v=16" />
+</head>
+<body>
+  <div class="media" id="media" aria-hidden="true">
+    <div class="ambient" aria-hidden="true"></div>
+    <div class="layer"><img alt="" decoding="async" /></div>
+    <div class="layer"><img alt="" decoding="async" /></div>
+    <div class="veil"></div>
+    <div class="grain"></div>
+  </div>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="monogram">BS</div>
+        <div class="brand-copy">
+          <h1><span id="brandName">Bistro Sjöbris</span> <em id="brandAccent">Tapas</em></h1>
+          <p id="brandTagline">Tapas &amp; skaldjur · Hammarby Kaj</p>
+        </div>
+      </div>
+
+      <div class="summary">
+        <div class="summary-score">
+          <span id="ratingValue">4,6</span>
+          <svg class="summary-star" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2.6l2.9 6.06 6.69.96-4.84 4.72 1.14 6.66L12 17.86l-5.99 3.14 1.14-6.66L2.3 9.62l6.69-.96L12 2.6z" />
+          </svg>
+        </div>
+        <div class="summary-copy">
+          <span class="summary-label">Google-betyg</span>
+          <p><span id="ratingCount">41</span> recensioner</p>
+        </div>
+      </div>
+
+      <div class="live">
+        <span class="live-pill"><i></i>Live</span>
+        <time id="clock">00:00</time>
+        <button
+          class="fullscreen-toggle"
+          id="fullscreenToggle"
+          type="button"
+          aria-label="Visa i helskärm"
+          aria-pressed="false"
+          title="Helskärm (F)"
+        >
+          <svg class="fs-icon fs-icon--enter" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+          </svg>
+          <svg class="fs-icon fs-icon--exit" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" />
+          </svg>
+          <span class="fullscreen-label">Helskärm</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="stage">
+      <article class="review" aria-live="polite">
+        <div class="review-inner" id="reviewInner"></div>
+      </article>
+    </main>
+
+    <aside class="qr-wrap">
+      <div class="qr-card">
+        <a class="qr-code" href="/rate" target="_blank" rel="noopener" aria-label="Öppna recensionsformuläret">
+          <img id="qrImage" src="/api/qr" alt="QR-kod till recensionsformuläret" width="640" height="640" />
+        </a>
+        <div class="qr-copy">
+          <p class="qr-rating">
+            <span id="qrRatingValue">4,6</span>
+            <span class="qr-star" aria-hidden="true">★</span>
+            <span class="qr-sep" aria-hidden="true">·</span>
+            <span id="qrRatingCount">41</span> omdömen
+          </p>
+          <h2>Skanna &amp; tyck till</h2>
+          <p class="qr-sub">Sätt betyg direkt med mobilen – visas genast på skärmen.</p>
+          <button
+            class="qr-expand"
+            id="qrExpand"
+            type="button"
+            aria-haspopup="dialog"
+            aria-controls="qrModal"
+            aria-expanded="false"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7" />
+            </svg>
+            Förstora QR-kod
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <footer class="rail">
+      <div class="progress"><span id="progressFill"></span></div>
+      <div class="rail-meta">
+        <span id="counter">01 / 11</span>
+        <div class="dots" id="dots"></div>
+        <span class="rail-next" id="nextUp"></span>
+      </div>
+    </footer>
+  </div>
+
+  <div class="takeover" id="takeover" aria-hidden="true">
+    <div class="takeover-glow"></div>
+    <div class="takeover-card">
+      <span class="takeover-badge"><i></i>Ny recension</span>
+      <div class="stars stars--lg" id="takeoverStars"></div>
+      <p class="takeover-quote" id="takeoverQuote"></p>
+      <div class="takeover-author" id="takeoverAuthor"></div>
+      <span class="takeover-foot">Publicerad live på skärmen</span>
+    </div>
+  </div>
+
+  <div
+    class="qr-modal"
+    id="qrModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="qrModalTitle"
+    aria-describedby="qrModalCopy"
+    aria-hidden="true"
+  >
+    <div class="qr-modal-backdrop" data-qr-close></div>
+    <div class="qr-modal-card">
+      <button class="qr-modal-close" id="qrModalClose" type="button" aria-label="Stäng QR-koden">
+        &times;
+      </button>
+      <span class="qr-modal-kicker">Betygsätt oss</span>
+      <h2 id="qrModalTitle">Skanna &amp; tyck till</h2>
+      <p class="qr-modal-copy" id="qrModalCopy">
+        Sätt betyg direkt med mobilen – visas genast på skärmen.
+      </p>
+      <div class="qr-modal-code">
+        <img src="/api/qr" alt="QR-kod till recensionsformuläret" width="720" height="720" />
+      </div>
+      <button class="qr-modal-button" id="qrModalDone" type="button">Klar</button>
+    </div>
+  </div>
+
+  <script type="module" src="/app.js?v=19"></script>
+</body>
+</html>
