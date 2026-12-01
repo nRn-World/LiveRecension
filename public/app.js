@@ -214,10 +214,12 @@ function beginSlide() {
   stopAutoScroll();
   window.scrollTo(0, 0);
 
+  const token = ++slideToken;
   const review = currentReview();
   const plan = scrollPlan();
-  const scrollTotal = plan ? plan.each * 2 + plan.holdBottom + plan.holdTop : 0;
-  const duration = Math.max(durationFor(review), scrollTotal + 900);
+  const duration = plan
+    ? SCROLL_DELAY + plan.each * 2 + plan.holdBottom
+    : durationFor(review);
 
   const fill = $('#progressFill');
   fill.style.transition = 'none';
@@ -228,20 +230,27 @@ function beginSlide() {
 
   state.startedAt = performance.now();
   state.remaining = duration;
-  state.timer = setTimeout(() => showSlide(state.index + 1), duration);
+  /* Reservtimer i fall att rullningen inte kan köras (t.ex. flik i bakgrunden). */
+  state.timer = setTimeout(() => showSlide(state.index + 1), duration + 1200);
 
-  startAutoScroll(plan);
+  startAutoScroll(plan, () => {
+    if (token !== slideToken) return;
+    showSlide(state.index + 1);
+  });
 }
 
 /* -------------------------------------------------------------------------- */
 /* Automatisk rullning när innehållet är högre än skärmen                      */
 /* -------------------------------------------------------------------------- */
 
-const SCROLL_SPEED = 70; // px per sekund
-const SCROLL_MIN_MS = 1800;
-const SCROLL_MAX_MS = 9000;
+const SCROLL_SPEED = 110; // px per sekund
+const SCROLL_MIN_MS = 900;
+const SCROLL_MAX_MS = 5000;
+const SCROLL_DELAY = 450;
+const SCROLL_HOLD_BOTTOM = 1100;
 let scrollRaf = 0;
 let scrollTimer = 0;
+let slideToken = 0;
 
 function overflowDistance() {
   if (getComputedStyle(document.body).overflowY === 'hidden') return 0;
@@ -256,7 +265,7 @@ function scrollPlan() {
     SCROLL_MAX_MS,
     Math.max(SCROLL_MIN_MS, Math.round((distance / SCROLL_SPEED) * 1000)),
   );
-  return { distance, each, holdBottom: 1500, holdTop: 700 };
+  return { distance, each, holdBottom: SCROLL_HOLD_BOTTOM };
 }
 
 function stopAutoScroll() {
@@ -266,13 +275,9 @@ function stopAutoScroll() {
   scrollTimer = 0;
 }
 
-function animateScroll(target, onDone) {
+function animateScroll(target, duration, onDone) {
   const start = window.scrollY;
   const span = target - start;
-  const duration = Math.max(
-    SCROLL_MIN_MS / 3,
-    Math.min(SCROLL_MAX_MS, (Math.abs(span) / SCROLL_SPEED) * 1000),
-  );
 
   if (Math.abs(span) < 4) {
     onDone?.();
@@ -293,18 +298,18 @@ function animateScroll(target, onDone) {
   scrollRaf = requestAnimationFrame(step);
 }
 
-/* Sakta ner till botten (QR-kort + bottenrad), pausa, och tillbaka upp. */
-function startAutoScroll(plan, delay = 900) {
+/* Ner till botten (QR-kort + bottenrad), kort paus, upp igen – sedan nästa. */
+function startAutoScroll(plan, onDone) {
   stopAutoScroll();
   if (!plan) return;
 
   scrollTimer = setTimeout(() => {
-    animateScroll(plan.distance, () => {
+    animateScroll(plan.distance, plan.each, () => {
       scrollTimer = setTimeout(() => {
-        animateScroll(0);
+        animateScroll(0, plan.each, onDone);
       }, plan.holdBottom);
     });
-  }, delay);
+  }, SCROLL_DELAY);
 }
 
 function durationFor(review) {
@@ -317,6 +322,7 @@ function durationFor(review) {
 function pause() {
   if (state.paused) return;
   state.paused = true;
+  slideToken += 1;
   clearTimeout(state.timer);
   stopAutoScroll();
   state.remaining = Math.max(900, state.remaining - (performance.now() - state.startedAt));
@@ -342,7 +348,11 @@ function resume() {
   state.startedAt = performance.now();
   state.timer = setTimeout(() => showSlide(state.index + 1), state.remaining);
 
-  startAutoScroll(scrollPlan(), 400);
+  const token = ++slideToken;
+  startAutoScroll(scrollPlan(), () => {
+    if (token !== slideToken) return;
+    showSlide(state.index + 1);
+  });
 }
 
 function renderRail() {
