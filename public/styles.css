@@ -1264,7 +1264,8 @@ body.is-paused .live-pill i {
   }
 }
 
-@media (max-width: 1100px), (orientation: portrait) {
+/* Anpassad vy: smala fönster, stående skärm och surfplattor (iPad/Safari). */
+@media (max-width: 1100px), (orientation: portrait), (any-pointer: coarse) {
   body {
     overflow: auto;
   }
@@ -1279,7 +1280,8 @@ body.is-paused .live-pill i {
       'stage'
       'qr'
       'rail';
-    padding: 20px;
+    padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right))
+      max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
     gap: 18px;
   }
 
@@ -1357,8 +1359,10 @@ body.is-paused .live-pill i {
   }
 }
 
-/* Mellanbredd i landskap: foto och kommentar sida vid sida, QR-kortet under. */
-@media (min-width: 861px) and (max-width: 1100px) and (orientation: landscape) {
+/* Mellanbredd i landskap (även iPad i landskap): foto och kommentar sida vid
+   sida, QR-kortet som centrerad rad under. */
+@media (min-width: 861px) and (orientation: landscape) and (max-width: 1100px),
+  (min-width: 861px) and (orientation: landscape) and (any-pointer: coarse) {
   .stage {
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
     grid-template-rows: auto;
