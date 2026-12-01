@@ -333,7 +333,18 @@ body.is-celebrating .app {
   white-space: nowrap;
   cursor: pointer;
   touch-action: manipulation;
-  transition: color 0.2s var(--ease), border-color 0.2s var(--ease), background 0.2s var(--ease);
+  transition:
+    color 0.2s var(--ease),
+    border-color 0.2s var(--ease),
+    background 0.2s var(--ease),
+    opacity 0.45s var(--ease),
+    transform 0.45s var(--ease);
+}
+
+.fullscreen-toggle.is-idle {
+  opacity: 0;
+  transform: translateY(-6px);
+  pointer-events: none;
 }
 
 .fullscreen-toggle:hover {
@@ -390,15 +401,209 @@ body.is-paused .live-pill i {
 
 .stage {
   grid-area: stage;
-  display: flex;
-  align-items: flex-end;
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(250px, 0.92fr);
+  align-items: end;
+  gap: clamp(14px, 1.7vw, 30px);
   min-width: 0;
+  min-height: 0;
   z-index: 3;
 }
 
+/* Fotokortet ---------------------------------------------------------------- */
+
+.shot {
+  display: flex;
+  align-self: stretch;
+  margin: 0;
+  min-width: 0;
+  min-height: 0;
+}
+
+.shot-media {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid rgba(226, 189, 122, 0.26);
+  border-radius: clamp(14px, 1.3vw, 22px);
+  background: #0b0c0f;
+  box-shadow: 0 34px 90px -44px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  isolation: isolate;
+}
+
+.shot-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1.03);
+  transition: opacity 1s ease;
+}
+
+.shot-img.is-active {
+  opacity: 1;
+  animation: shotDrift 18s ease-out both;
+}
+
+@keyframes shotDrift {
+  from {
+    transform: scale(1.03);
+  }
+  to {
+    transform: scale(1.09) translate3d(-0.6%, -0.5%, 0);
+  }
+}
+
+.shot-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(6, 7, 9, 0.62) 0%,
+      rgba(6, 7, 9, 0.08) 22%,
+      rgba(6, 7, 9, 0) 44%,
+      rgba(6, 7, 9, 0.34) 74%,
+      rgba(6, 7, 9, 0.88) 100%
+    );
+}
+
+.shot-top {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 3;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: clamp(12px, 1.4vw, 20px);
+}
+
+.shot-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid rgba(245, 241, 232, 0.18);
+  border-radius: 999px;
+  background: rgba(8, 9, 11, 0.55);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: rgba(245, 241, 232, 0.9);
+  font-size: clamp(8px, 0.62vw, 10px);
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.shot-source .src-icon {
+  width: 14px;
+  height: 14px;
+}
+
+.shot-source .src-icon--qr {
+  color: var(--gold);
+}
+
+.shot-score {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 13px 9px;
+  border: 1px solid rgba(226, 189, 122, 0.5);
+  border-radius: 999px;
+  background: rgba(8, 9, 11, 0.62);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 12px 30px -18px rgba(0, 0, 0, 0.9);
+  color: var(--gold-bright);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.shot-score b {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: clamp(22px, 1.9vw, 30px);
+}
+
+.shot-score svg {
+  width: clamp(13px, 1.1vw, 17px);
+  height: auto;
+  align-self: center;
+  fill: var(--gold);
+  filter: drop-shadow(0 0 10px rgba(226, 189, 122, 0.4));
+}
+
+.shot-score-label {
+  align-self: center;
+  margin-left: 1px;
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(245, 241, 232, 0.55);
+}
+
+.shot-author {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: clamp(14px, 1.6vw, 22px);
+}
+
+.shot-author-copy {
+  min-width: 0;
+}
+
+.shot-author-name {
+  display: block;
+  font-size: clamp(13px, 1vw, 15px);
+  font-weight: 500;
+  color: #fbf8f1;
+  text-shadow: 0 1px 18px rgba(0, 0, 0, 0.6);
+}
+
+.shot-author-meta {
+  display: block;
+  margin-top: 3px;
+  overflow: hidden;
+  font-size: clamp(10px, 0.8vw, 12px);
+  color: rgba(245, 241, 232, 0.68);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Kommentaren --------------------------------------------------------------- */
+
 .review {
-  width: min(100%, 66vw);
-  padding-bottom: clamp(2px, 2.4vh, 26px);
+  display: flex;
+  flex-direction: column;
+  align-self: end;
+  justify-content: center;
+  max-height: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: clamp(18px, 2vw, 34px);
+  overflow: hidden;
+  border: 1px solid rgba(245, 241, 232, 0.1);
+  border-radius: clamp(14px, 1.3vw, 22px);
+  background:
+    radial-gradient(120% 120% at 100% 0%, rgba(226, 189, 122, 0.08), transparent 55%),
+    linear-gradient(158deg, rgba(22, 21, 18, 0.82), rgba(8, 9, 11, 0.88));
+  box-shadow: 0 34px 90px -46px #000, inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  -webkit-backdrop-filter: blur(18px) saturate(1.05);
+  backdrop-filter: blur(18px) saturate(1.05);
 }
 
 .review-inner.go > * {
@@ -480,8 +685,8 @@ body.is-paused .live-pill i {
   margin: 0;
   font-family: var(--serif);
   font-weight: 400;
-  font-size: clamp(24px, 2.7vw, 43px);
-  line-height: 1.32;
+  font-size: clamp(19px, 1.85vw, 31px);
+  line-height: 1.34;
   letter-spacing: -0.005em;
   color: #faf7f0;
   text-wrap: pretty;
@@ -489,13 +694,13 @@ body.is-paused .live-pill i {
 }
 
 .review-inner.is-long .quote {
-  font-size: clamp(20px, 1.95vw, 31px);
-  line-height: 1.38;
+  font-size: clamp(17px, 1.6vw, 26px);
+  line-height: 1.4;
 }
 
 .review-inner.is-xlong .quote {
-  font-size: clamp(17px, 1.62vw, 26px);
-  line-height: 1.42;
+  font-size: clamp(15px, 1.42vw, 23px);
+  line-height: 1.44;
 }
 
 .author {
@@ -1087,7 +1292,7 @@ body.is-paused .live-pill i {
   }
 }
 
-@media (max-width: 860px), (orientation: portrait) {
+@media (max-width: 1100px), (orientation: portrait) {
   body {
     overflow: auto;
   }
@@ -1123,13 +1328,36 @@ body.is-paused .live-pill i {
     margin-left: auto;
   }
 
+  .stage {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    gap: 12px;
+  }
+
+  .shot {
+    display: block;
+    align-self: auto;
+  }
+
+  .shot-media {
+    aspect-ratio: 4 / 3;
+    max-height: 40vh;
+  }
+
   .review {
-    width: 100%;
-    padding: clamp(20px, 5vh, 48px) 0 8px;
+    padding: 16px 18px 20px;
   }
 
   .quote {
-    font-size: clamp(22px, 5vw, 32px);
+    font-size: clamp(18px, 4.8vw, 28px);
+  }
+
+  .review-inner.is-long .quote {
+    font-size: clamp(16px, 4.2vw, 25px);
+  }
+
+  .review-inner.is-xlong .quote {
+    font-size: clamp(15px, 3.8vw, 22px);
   }
 
   .qr-wrap {
@@ -1154,6 +1382,34 @@ body.is-paused .live-pill i {
   .rail-meta #counter,
   .rail-next {
     min-width: auto;
+  }
+}
+
+/* Mellanbredd i landskap: foto och kommentar sida vid sida, QR-kortet under. */
+@media (min-width: 861px) and (max-width: 1100px) and (orientation: landscape) {
+  .stage {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    grid-template-rows: auto;
+    align-items: end;
+    gap: clamp(14px, 1.7vw, 24px);
+  }
+
+  .shot-media {
+    aspect-ratio: 16 / 10;
+  }
+
+  .review {
+    max-height: none;
+    padding: clamp(16px, 1.8vw, 26px);
+  }
+
+  .qr-wrap {
+    justify-content: center;
+  }
+
+  .qr-card {
+    width: auto;
+    max-width: 660px;
   }
 }
 

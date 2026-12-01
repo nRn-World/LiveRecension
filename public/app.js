@@ -27,9 +27,10 @@ const state = {
   takeoverTimer: null,
 };
 
-const layers = [...document.querySelectorAll('.layer')];
-let layerTurn = 0;
-let backgroundToken = 0;
+const FALLBACK_PHOTO = '/images/interior-night.jpg';
+const shotImages = [$('#shotImageA'), $('#shotImageB')];
+let shotTurn = 0;
+let shotToken = 0;
 
 const escapeHtml = (value = '') =>
   String(value).replace(
@@ -105,7 +106,8 @@ function showSlide(index) {
   state.index = ((index % total) + total) % total;
   const review = state.reviews[state.index];
 
-  setBackground(review);
+  setPhoto(review);
+  renderShot(review);
   renderReview(review);
   renderRail();
   preloadNext();
@@ -139,7 +141,6 @@ function reviewMarkup(review) {
   const isQr = review.source === 'qr';
   const sourceIcon = isQr ? QR_ICON : GOOGLE_ICON;
   const sourceLabel = isQr ? 'gäst på plats' : 'Google Maps';
-  const meta = [review.authorMeta, review.relative].filter(Boolean).join(' · ');
 
   return `
     <p class="eyebrow">
@@ -148,62 +149,66 @@ function reviewMarkup(review) {
       <span>Recension från <b>${escapeHtml(sourceLabel)}</b></span>
     </p>
     <div class="stars" role="img" aria-label="${review.rating} av 5 stjärnor">${starMarkup(review.rating)}</div>
-    <blockquote class="quote">${escapeHtml(review.text)}</blockquote>
-    <div class="author">
-      ${avatarMarkup(review)}
-      <div class="author-copy">
-        <span class="author-name">${escapeHtml(review.author)}</span>
-        <span class="author-meta">${escapeHtml(meta)}</span>
-      </div>
-    </div>`;
+    <blockquote class="quote">${escapeHtml(review.text)}</blockquote>`;
 }
 
-function setBackground(review) {
-  const media = $('#media');
-  const source = review.photos?.[0];
-  const token = ++backgroundToken;
-
-  if (!source) {
-    media.classList.add('is-typo');
-    layers.forEach((layer) => layer.classList.remove('is-active', 'kb-a', 'kb-b'));
-    return;
+function renderShot(review) {
+  const isQr = review.source === 'qr';
+  const source = $('#shotSource');
+  if (source) {
+    source.innerHTML = `${isQr ? QR_ICON : GOOGLE_ICON}<span>${isQr ? 'På plats' : 'Google Maps'}</span>`;
   }
 
-  media.classList.remove('is-typo');
+  const rating = $('#shotRating');
+  if (rating) rating.textContent = formatRating(review.rating);
 
-  layerTurn ^= 1;
-  const next = layers[layerTurn];
-  const previous = layers[layerTurn ^ 1];
-  const image = next.querySelector('img');
+  const score = $('#shotScore');
+  if (score) score.setAttribute('aria-label', `${formatRating(review.rating)} av 5 stjärnor`);
 
-  next.classList.remove('is-active', 'kb-a', 'kb-b');
+  const author = $('#shotAuthor');
+  if (author) {
+    const meta = [review.authorMeta, review.relative].filter(Boolean).join(' · ');
+    author.innerHTML = `${avatarMarkup(review)}<span class="shot-author-copy"><span class="shot-author-name">${escapeHtml(
+      review.author,
+    )}</span><span class="shot-author-meta">${escapeHtml(meta)}</span></span>`;
+  }
+}
+
+function photoSource(review) {
+  return review?.photos?.[0] || FALLBACK_PHOTO;
+}
+
+function setPhoto(review) {
+  const source = photoSource(review);
+  const token = ++shotToken;
+  const next = shotImages[shotTurn ^ 1];
+  const current = shotImages[shotTurn];
+  shotTurn ^= 1;
+  if (!next) return;
 
   const reveal = () => {
-    if (token !== backgroundToken || next.classList.contains('is-active')) return;
-    media.classList.remove('is-typo');
-    next.classList.add('is-active', layerTurn === 0 ? 'kb-a' : 'kb-b');
-    previous.classList.remove('is-active');
+    if (token !== shotToken) return;
+    next.classList.add('is-active');
+    current?.classList.remove('is-active');
   };
 
-  image.onload = reveal;
-  image.onerror = () => {
-    if (token !== backgroundToken) return;
-    // Hellre den lugna interiören än en trasig bildruta.
-    next.classList.remove('is-active', 'kb-a', 'kb-b');
-    previous.classList.remove('is-active');
-    media.classList.add('is-typo');
+  next.classList.remove('is-active');
+  next.onload = reveal;
+  next.onerror = () => {
+    if (token !== shotToken || next.dataset.fallback === '1') return;
+    next.dataset.fallback = '1';
+    next.src = FALLBACK_PHOTO;
   };
-  image.src = source;
+  next.dataset.fallback = '';
+  next.src = source;
 
-  if (image.complete && image.naturalWidth) reveal();
+  if (next.complete && next.naturalWidth) reveal();
 }
 
 function preloadNext() {
   const next = state.reviews[(state.index + 1) % state.reviews.length];
-  const source = next?.photos?.[0];
-  if (!source) return;
   const image = new Image();
-  image.src = source;
+  image.src = photoSource(next);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -505,6 +510,27 @@ function toggleFullscreen() {
   }
 }
 
+let fullscreenIdleTimer = null;
+
+/* Knappen göms efter 5 s i helskärm och tänds igen vid touch/mus. */
+function armFullscreenIdle() {
+  if (!fullscreenToggle) return;
+  clearTimeout(fullscreenIdleTimer);
+  fullscreenToggle.classList.remove('is-idle');
+
+  if (!fullscreenElement()) return;
+
+  fullscreenIdleTimer = setTimeout(() => {
+    if (!fullscreenElement()) return;
+    fullscreenToggle.classList.add('is-idle');
+  }, 5000);
+}
+
+function wakeFullscreenButton() {
+  if (!fullscreenToggle || !fullscreenElement()) return;
+  armFullscreenIdle();
+}
+
 function syncFullscreenButton() {
   if (!fullscreenToggle) return;
 
@@ -516,6 +542,8 @@ function syncFullscreenButton() {
 
   const label = fullscreenToggle.querySelector('.fullscreen-label');
   if (label) label.textContent = active ? 'Stäng' : 'Helskärm';
+
+  armFullscreenIdle();
 }
 
 if (fullscreenToggle) {
@@ -530,6 +558,10 @@ if (fullscreenToggle) {
     document.addEventListener('fullscreenchange', syncFullscreenButton);
     document.addEventListener('webkitfullscreenchange', syncFullscreenButton);
     syncFullscreenButton();
+
+    ['pointermove', 'pointerdown', 'touchstart', 'keydown', 'wheel'].forEach((type) =>
+      window.addEventListener(type, wakeFullscreenButton, { passive: true }),
+    );
   }
 }
 
